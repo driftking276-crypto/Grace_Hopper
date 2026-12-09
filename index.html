@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Evaluación Interactiva: Grace Hopper y el Día del Informático</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'San Francisco', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060f1e',
+              900: '#0b192c',
+              800: '#132743',
+              700: '#1e3a5f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      min-height: 100dvh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Bloqueo anticopia durante la evaluación */
+    body.exam-active {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body.immersive-fallback {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .safe-header {
+      padding-top: calc(0.75rem + var(--sat));
+      padding-left: calc(1rem + var(--sal));
+      padding-right: calc(1rem + var(--sar));
+    }
+
+    .safe-main {
+      padding-left: calc(1rem + var(--sal));
+      padding-right: calc(1rem + var(--sar));
+    }
+
+    .safe-footer {
+      padding-bottom: calc(1rem + var(--sab));
+      padding-left: calc(1rem + var(--sal));
+      padding-right: calc(1rem + var(--sar));
+    }
+
+    /* Evita zoom automático en iOS Safari al enfocar inputs */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .timer-urgent {
+      animation: pulseUrgent 0.9s infinite ease-in-out;
+    }
+
+    .naval-bg {
+      background-color: #081221;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(217, 119, 6, 0.12) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+  </style>
+</head>
+<body class="naval-bg text-slate-800 flex flex-col justify-between antialiased selection:bg-cyan-500 selection:text-white">
+
+  <!-- Barra superior institucional -->
+  <header class="safe-header w-full border-b border-white/10 bg-navy-950/90 backdrop-blur-md sticky top-0 z-30 pb-3">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 border border-cyan-300/30 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-400 block leading-none mb-1 truncate">9 de Diciembre · Día del Informático</span>
+          <h1 class="text-xs sm:text-base font-bold text-white leading-tight truncate">Evaluación: Grace Murray Hopper</h1>
+        </div>
+      </div>
+
+      <!-- Controles activos durante la evaluación -->
+      <div id="header-controls" class="hidden items-center gap-2 shrink-0">
+        <!-- Contador de advertencias anticopia -->
+        <div id="header-warnings-badge" class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-400/35 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold text-amber-300" title="Advertencias de seguridad">
+          <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span id="header-warnings-text">0/3</span>
+        </div>
+
+        <!-- Botón reactivar pantalla completa -->
+        <button
+          id="btn-fullscreen-toggle"
+          type="button"
+          title="Activar pantalla completa"
+          class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/15 text-cyan-200 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal SPA -->
+  <main class="safe-main flex-1 w-full max-w-4xl mx-auto py-5 sm:py-8 flex flex-col justify-center">
+
+    <!-- ==========================================
+         PANTALLA 1: BIENVENIDA E INSTRUCCIONES
+    =========================================== -->
+    <section id="screen-welcome" class="animate-card bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+      <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 px-5 sm:px-10 py-7 sm:py-9 text-white relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none"></div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold mb-3.5">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Evaluación Supervisada · 10 Puntos
+        </div>
+
+        <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight mb-2.5">
+          Evaluación Interactiva: <span class="text-cyan-400">Grace Hopper</span> y el Día del Informático
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+          Responde las 10 preguntas sobre la biografía y los aportes de Grace Murray Hopper. Al seleccionar una opción avanzarás automáticamente a la siguiente pregunta.
+        </p>
+      </div>
+
+      <div class="p-5 sm:p-9 space-y-5">
+        <!-- Reglas clave -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-sm shrink-0">
+              10
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-xs sm:text-sm">Avance Directo</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">1 punto por acierto. Pasa solo al elegir respuesta.</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">
+              1 min
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-xs sm:text-sm">60s por Pregunta</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Temporizador estricto por cada ítem.</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs shrink-0">
+              3x
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-xs sm:text-sm">Módulo Anticopia</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Máximo 3 advertencias por salir o copiar.</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-xs sm:text-sm">Reporte Automático</h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Envío inmediato al completar las 10 preguntas.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Datos del estudiante -->
+        <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="student-name" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                Nombre y Apellido del Estudiante <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="student-name"
+                maxlength="70"
+                required
+                placeholder="Ej. Carlos Andrés Mendoza"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition"
+              />
+            </div>
+
+            <div>
+              <label for="student-course" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+                Curso / Paralelo o Correo <span class="text-slate-400 font-normal">(opcional)</span>
+              </label>
+              <input
+                type="text"
+                id="student-course"
+                maxlength="70"
+                placeholder="Ej. 3ro Informática A / estudiante@correo.com"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition"
+              />
+            </div>
+          </div>
+          <p id="welcome-error" class="hidden text-xs font-semibold text-rose-600">
+            Por favor, ingresa tu nombre y apellido para identificar tu reporte de calificación.
+          </p>
+        </div>
+
+        <!-- Botón Comenzar en Pantalla Completa -->
+        <div class="pt-1 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-[11px] sm:text-xs text-slate-500 text-center sm:text-left">
+            Al iniciar se activará el modo <strong>Pantalla Completa</strong> y la supervisión anticopia.
+          </p>
+          <button
+            id="btn-start"
+            type="button"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-navy-900 to-navy-700 hover:from-cyan-700 hover:to-blue-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-navy-900/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+          >
+            <span>Iniciar en Pantalla Completa</span>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 2: EVALUACIÓN EN CURSO
+    =========================================== -->
+    <section id="screen-quiz" class="hidden space-y-4">
+      <!-- Barra superior de progreso y temporizador de 1 minuto -->
+      <div class="bg-white/95 backdrop-blur rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="question-counter" class="px-3 py-1 rounded-lg bg-navy-900 text-white text-xs sm:text-sm font-bold tracking-wide">
+              Pregunta 1 de 10
+            </span>
+            <span id="question-category" class="text-xs font-medium text-slate-500 hidden sm:inline">
+              · Biografía e Historia
+            </span>
+          </div>
+
+          <!-- Temporizador de 60 segundos por pregunta -->
+          <div id="timer-pill" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-sm transition-colors">
+            <svg id="timer-icon" class="w-4 h-4 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timer-display" class="tabular-nums tracking-tight">01:00</span>
+          </div>
+        </div>
+
+        <!-- Barra visual del tiempo restante de la pregunta -->
+        <div class="space-y-1">
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div
+              id="timer-bar"
+              class="h-full bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full transition-all duration-1000 linear"
+              style="width: 100%;"
+            ></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+            <span>Tiempo límite por pregunta: 1 minuto</span>
+            <span id="progress-percent">10% completado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Pregunta (avance automático al seleccionar) -->
+      <div id="question-card" class="animate-card bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-5 sm:p-8">
+        <div class="mb-6">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 border border-cyan-200/70 px-2.5 py-0.5 rounded-md mb-2.5">
+            Selecciona una opción para continuar
+          </span>
+          <h2 id="question-text" class="text-base sm:text-xl font-bold text-slate-900 leading-snug">
+            Cargando pregunta...
+          </h2>
+        </div>
+
+        <!-- Opciones de respuesta (A, B, C, D) -->
+        <div id="options-container" class="space-y-3" role="radiogroup" aria-label="Opciones de respuesta">
+          <!-- Opciones inyectadas dinámicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         PANTALLA 3: RESULTADOS Y REPORTE WEB3FORMS
+    =========================================== -->
+    <section id="screen-results" class="hidden animate-card space-y-5">
+      <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+        <div class="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 px-5 sm:px-10 py-7 sm:py-9 text-white text-center relative overflow-hidden">
+          <div id="termination-banner" class="hidden mb-4 mx-auto max-w-lg px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold">
+            Evaluación finalizada automáticamente por alcanzar el límite de 3 advertencias anticopia.
+          </div>
+
+          <p id="result-student-greeting" class="text-cyan-300 font-semibold text-sm sm:text-base mb-1.5">
+            Resultados de la Evaluación
+          </p>
+          <h2 id="result-performance-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-5">
+            ¡Evaluación Completada!
+          </h2>
+
+          <div class="inline-flex flex-col items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl px-8 py-5 mb-4">
+            <span class="text-[11px] uppercase tracking-widest text-slate-300 font-semibold mb-1">Calificación Final</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="final-score" class="text-5xl sm:text-6xl font-extrabold text-amber-400">0</span>
+              <span class="text-2xl sm:text-3xl font-bold text-slate-300">/ 10</span>
+            </div>
+            <span id="final-percentage" class="mt-2 px-3 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 text-xs font-bold">
+              0% de aciertos
+            </span>
+          </div>
+
+          <p id="result-performance-message" class="text-slate-300 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
+            Resumen detallado de tu desempeño.
+          </p>
+        </div>
+
+        <!-- Estado del envío automático a Web3Forms -->
+        <div class="p-4 sm:px-8 sm:py-5 bg-slate-50 border-b border-slate-200/80">
+          <div id="web3forms-status-box" class="p-4 rounded-2xl border bg-cyan-50/70 border-cyan-200 text-cyan-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+              <div id="web3forms-status-icon" class="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+              </div>
+              <div>
+                <h3 id="web3forms-status-title" class="font-bold text-xs sm:text-sm">Enviando reporte completo vía Web3Forms...</h3>
+                <p id="web3forms-status-desc" class="text-[11px] sm:text-xs opacity-85 mt-0.5">Transmitiendo calificación, respuestas y registro de seguridad.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="btn-retry-send"
+                type="button"
+                class="hidden px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-cyan-700 text-white text-xs font-bold transition cursor-pointer"
+              >
+                Reintentar Envío
+              </button>
+              <button
+                id="btn-copy-report"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer"
+              >
+                Copiar Reporte
+              </button>
+            </div>
+          </div>
+          <p id="copy-feedback-msg" class="hidden text-xs font-semibold text-emerald-700 mt-2 text-right">
+            Reporte copiado al portapapeles.
+          </p>
+        </div>
+
+        <!-- Métricas de resumen -->
+        <div class="px-5 sm:px-8 py-4 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <span class="text-slate-700">Correctas: <strong id="summary-correct" class="text-emerald-600">0</strong></span>
+            <span class="text-slate-700">Incorrectas / Tiempo agotado: <strong id="summary-incorrect" class="text-rose-600">0</strong></span>
+            <span class="text-slate-700">Advertencias anticopia: <strong id="summary-warnings" class="text-amber-600">0 / 3</strong></span>
+          </div>
+          <span id="summary-device" class="text-[11px] text-slate-400 font-medium"></span>
+        </div>
+
+        <!-- Desglose detallado de las 10 preguntas -->
+        <div class="p-5 sm:p-8">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-4">
+            Desglose de Preguntas y Respuestas
+          </h3>
+          <div id="results-breakdown" class="space-y-3.5">
+            <!-- Tarjetas generadas dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="safe-footer w-full border-t border-white/10 pt-3 text-center text-[11px] sm:text-xs text-slate-400">
+    Evaluación Educativa · Homenaje a Grace Murray Hopper (9 de diciembre, Día del Informático)
+  </footer>
+
+  <!-- ==========================================
+       MODAL DE ADVERTENCIA ANTICOPIA (1/3 y 2/3)
+  =========================================== -->
+  <div id="anticopy-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-2 border-amber-400 text-center space-y-4 animate-card">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+
+      <div>
+        <span id="modal-warning-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+          Advertencia 1 de 3
+        </span>
+        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+          Actividad no permitida detectada
+        </h3>
+        <p id="modal-warning-reason" class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Se ha detectado un intento de copiar contenido o abandonar la ventana de evaluación.
+        </p>
+        <p class="text-xs font-semibold text-rose-600 mt-2">
+          Al acumular 3 advertencias, la evaluación se cerrará y enviará automáticamente con tu puntaje actual.
+        </p>
+      </div>
+
+      <button
+        id="btn-dismiss-warning"
+        type="button"
+        class="w-full py-3.5 px-5 rounded-xl bg-navy-900 hover:bg-cyan-700 text-white font-bold text-sm transition cursor-pointer"
+      >
+        Entendido, volver a la evaluación
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CONFIGURACIÓN DE WEB3FORMS API
+     * Reemplaza el valor de WEB3FORMS_ACCESS_KEY con tu Access Key real de
+     * https://web3forms.com para recibir los reportes completos en tu correo.
+     * =========================================================================
+     */
+    const WEB3FORMS_ACCESS_KEY = "fef7e06c-b29e-467f-8030-63c3a59b85c5";
+    const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+    const QUESTION_TIME_LIMIT_SECONDS = 60; // 1 minuto por cada pregunta
+    const MAX_ANTICOPY_WARNINGS = 3;        // 3 advertencias máximo
+    const AUTO_ADVANCE_DELAY_MS = 380;      // Breve confirmación visual antes de pasar a la siguiente
+
+    /**
+     * Banco de 10 preguntas sobre la biografía de Grace Hopper y el Día Mundial de la Informática.
+     */
+    const QUESTIONS_BANK = [
+      {
+        id: 1,
+        category: "Efemérides y Legado",
+        question: "¿Por qué se celebra el Día Mundial de la Informática cada 9 de diciembre?",
+        options: [
+          "En conmemoración del nacimiento de Grace Hopper en 1906.",
+          "Porque ese día se encendió por primera vez la computadora ENIAC en 1945.",
+          "Por la publicación oficial del estándar internacional del lenguaje COBOL.",
+          "En recuerdo de la creación del primer microprocesador comercial de la historia."
+        ],
+        correctAnswer: "En conmemoración del nacimiento de Grace Hopper en 1906.",
+        rationale: "El 9 de diciembre de 1906 nació Grace Murray Hopper en Nueva York. Desde 1983, la comunidad informática eligió esta fecha para celebrar el Día Mundial de la Informática en honor a sus aportaciones pioneras."
+      },
+      {
+        id: 2,
+        category: "Formación Académica",
+        question: "¿En qué disciplina obtuvo Grace Hopper su doctorado en la Universidad de Yale en 1934?",
+        options: [
+          "Matemáticas",
+          "Ingeniería Eléctrica",
+          "Física Nuclear",
+          "Ciencias de la Computación"
+        ],
+        correctAnswer: "Matemáticas",
+        rationale: "Tras graduarse en Vassar College, Grace Hopper obtuvo su maestría y su doctorado (Ph.D.) en Matemáticas en la Universidad de Yale en 1934."
+      },
+      {
+        id: 3,
+        category: "Servicio Naval",
+        question: "¿Con qué famoso ordenador electromecánico trabajó Grace Hopper al incorporarse a la Reserva Naval de los Estados Unidos durante la Segunda Guerra Mundial?",
+        options: [
+          "Harvard Mark I",
+          "Colossus Mark 2",
+          "Zuse Z3",
+          "IBM System/360"
+        ],
+        correctAnswer: "Harvard Mark I",
+        rationale: "En 1944 Hopper fue asignada a la Oficina de Proyectos de Computación de Harvard, donde se convirtió en una de las primeras programadoras del Harvard Mark I y redactó su manual de operaciones."
+      },
+      {
+        id: 4,
+        category: "Innovación en Software",
+        question: "¿Cuál fue la principal innovación del compilador A-0 creado por Grace Hopper en 1952?",
+        options: [
+          "Traducir instrucciones simbólicas matemáticas a código máquina binario automáticamente.",
+          "Conectar múltiples computadoras mediante protocolos de red telefónica.",
+          "Almacenar gráficos vectoriales en cintas magnéticas de alta densidad.",
+          "Ejecutar sistemas operativos multitarea en ordenadores personales domésticos."
+        ],
+        correctAnswer: "Traducir instrucciones simbólicas matemáticas a código máquina binario automáticamente.",
+        rationale: "El sistema A-0 fue el primer compilador de la historia: convertía símbolos y subrutinas comprensibles en código binario ejecutable por el hardware."
+      },
+      {
+        id: 5,
+        category: "Lenguajes de Programación",
+        question: "¿Qué lenguaje de programación diseñado por Hopper antes de COBOL permitía escribir código utilizando palabras en inglés para aplicaciones comerciales?",
+        options: [
+          "FLOW-MATIC",
+          "FORTRAN",
+          "ALGOL 58",
+          "PASCAL"
+        ],
+        correctAnswer: "FLOW-MATIC",
+        rationale: "Desarrollado para la UNIVAC, FLOW-MATIC fue el primer lenguaje de procesamiento de datos que empleaba sentencias estructuradas en inglés cotidiano."
+      },
+      {
+        id: 6,
+        category: "Estandarización",
+        question: "¿Cuál fue el papel de Grace Hopper en la creación del lenguaje COBOL en 1959?",
+        options: [
+          "Fue asesora técnica clave y su lenguaje FLOW-MATIC inspiró directamente su sintaxis.",
+          "Escribió en solitario todo el estándar sin participación de empresas ni comités.",
+          "Se opuso a su creación por considerarlo demasiado complejo para los bancos.",
+          "Diseñó exclusivamente los circuitos físicos donde se ejecutaba el lenguaje."
+        ],
+        correctAnswer: "Fue asesora técnica clave y su lenguaje FLOW-MATIC inspiró directamente su sintaxis.",
+        rationale: "Grace Hopper participó como asesora técnica fundamental en el comité CODASYL que definió COBOL en 1959, aportando la filosofía y sintaxis de FLOW-MATIC."
+      },
+      {
+        id: 7,
+        category: "Cultura Informática",
+        question: "¿Qué ocurrió el 9 de septiembre de 1947 en el ordenador Harvard Mark II que popularizó el término «bug» en informática?",
+        options: [
+          "Se encontró una polilla atrapada en un relé electromecánico que provocaba un fallo en el sistema.",
+          "Un virus informático borró las tarjetas perforadas de los cálculos balísticos.",
+          "Se fundió el monitor principal debido a una sobrecarga eléctrica en el laboratorio.",
+          "Un error de traducción provocó que la máquina imprimiera mensajes sin sentido."
+        ],
+        correctAnswer: "Se encontró una polilla atrapada en un relé electromecánico que provocaba un fallo en el sistema.",
+        rationale: "El equipo de Hopper halló una polilla atrapada en un relé del Mark II y la pegó en la bitácora oficial, consolidando los términos «bug» y «debugging»."
+      },
+      {
+        id: 8,
+        category: "Divulgación Científica",
+        question: "¿Qué recurso didáctico famoso utilizaba Grace Hopper en sus conferencias para explicar la velocidad de la luz y el tiempo de procesamiento?",
+        options: [
+          "Cables cortados de unos 30 centímetros que representaban un nanosegundo.",
+          "Relojes de arena sincronizados para medir los ciclos del procesador.",
+          "Engranajes de madera desmontables extraídos de antiguos despertadores.",
+          "Tarjetas perforadas de colores que simbolizaban bits y bytes."
+        ],
+        correctAnswer: "Cables cortados de unos 30 centímetros que representaban un nanosegundo.",
+        rationale: "Hopper repartía trozos de cable de aproximadamente 30 centímetros para visualizar la distancia máxima que recorre la luz en un nanosegundo."
+      },
+      {
+        id: 9,
+        category: "Trayectoria Militar",
+        question: "¿Con qué rango militar se retiró definitivamente Grace Hopper de la Marina de los Estados Unidos en 1986?",
+        options: [
+          "Contraalmirante (Rear Admiral)",
+          "Capitán de Fragata",
+          "General de Brigada",
+          "Teniente Coronel"
+        ],
+        correctAnswer: "Contraalmirante (Rear Admiral)",
+        rationale: "Grace Hopper se retiró definitivamente en 1986 a los 79 años con el rango de Contraalmirante (Rear Admiral) de la Marina de EE. UU."
+      },
+      {
+        id: 10,
+        category: "Pensamiento y Visión",
+        question: "¿Cuál de las siguientes frases resume mejor la filosofía de Grace Hopper frente a la resistencia al cambio tecnológico?",
+        options: [
+          "«La frase más peligrosa en el lenguaje es: siempre lo hemos hecho así».",
+          "«Las máquinas deben ser comprendidas únicamente por quienes las construyen».",
+          "«La velocidad del hardware siempre será más importante que la claridad del código».",
+          "«Nunca intentes algo nuevo hasta que los manuales estén completamente terminados»."
+        ],
+        correctAnswer: "«La frase más peligrosa en el lenguaje es: siempre lo hemos hecho así».",
+        rationale: "Hopper combatía el conformismo institucional advirtiendo contra la frase «siempre lo hemos hecho así» para impulsar la innovación continua."
+      }
+    ];
+
+    /**
+     * Baraja un arreglo usando Fisher-Yates
+     */
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Detecta información básica del dispositivo (Apple iPhone, iPad, Mac, Android, PC)
+     */
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      const platform = navigator.platform || "";
+      const isIPad = /iPad/.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isIPhone = /iPhone/.test(ua);
+      const isMac = /Mac/.test(platform) && !isIPad;
+      const isAndroid = /Android/.test(ua);
+
+      let deviceType = "Computadora / Escritorio";
+      if (isIPhone) deviceType = "Apple iPhone (iOS)";
+      else if (isIPad) deviceType = "Apple iPad (iPadOS)";
+      else if (isMac) deviceType = "Apple Mac (macOS)";
+      else if (isAndroid) deviceType = "Dispositivo Android";
+
+      return `${deviceType} · Pantalla ${window.screen.width}x${window.screen.height}`;
+    }
+
+    // Estado global
+    const state = {
+      isExamActive: false,
+      studentName: "",
+      studentCourse: "",
+      deviceInfo: detectDeviceInfo(),
+      startTime: null,
+      endTime: null,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      lockedTransition: false,
+      timerInterval: null,
+      timeLeft: QUESTION_TIME_LIMIT_SECONDS,
+      warningsCount: 0,
+      warningLogs: [],
+      lastWarningTimestamp: 0,
+      terminatedBySecurity: false,
+      userAnswers: [],
+      lastReportText: ""
+    };
+
+    // Referencias DOM
+    const screens = {
+      welcome: document.getElementById("screen-welcome"),
+      quiz: document.getElementById("screen-quiz"),
+      results: document.getElementById("screen-results")
+    };
+
+    const headerControls = document.getElementById("header-controls");
+    const headerWarningsText = document.getElementById("header-warnings-text");
+    const btnFullscreenToggle = document.getElementById("btn-fullscreen-toggle");
+
+    const studentNameInput = document.getElementById("student-name");
+    const studentCourseInput = document.getElementById("student-course");
+    const welcomeError = document.getElementById("welcome-error");
+    const btnStart = document.getElementById("btn-start");
+
+    const questionCounter = document.getElementById("question-counter");
+    const questionCategory = document.getElementById("question-category");
+    const timerPill = document.getElementById("timer-pill");
+    const timerIcon = document.getElementById("timer-icon");
+    const timerDisplay = document.getElementById("timer-display");
+    const timerBar = document.getElementById("timer-bar");
+    const progressPercent = document.getElementById("progress-percent");
+
+    const questionCard = document.getElementById("question-card");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+
+    const terminationBanner = document.getElementById("termination-banner");
+    const resultStudentGreeting = document.getElementById("result-student-greeting");
+    const resultPerformanceTitle = document.getElementById("result-performance-title");
+    const finalScore = document.getElementById("final-score");
+    const finalPercentage = document.getElementById("final-percentage");
+    const resultPerformanceMessage = document.getElementById("result-performance-message");
+    const summaryCorrect = document.getElementById("summary-correct");
+    const summaryIncorrect = document.getElementById("summary-incorrect");
+    const summaryWarnings = document.getElementById("summary-warnings");
+    const summaryDevice = document.getElementById("summary-device");
+    const resultsBreakdown = document.getElementById("results-breakdown");
+
+    const web3formsStatusBox = document.getElementById("web3forms-status-box");
+    const web3formsStatusIcon = document.getElementById("web3forms-status-icon");
+    const web3formsStatusTitle = document.getElementById("web3forms-status-title");
+    const web3formsStatusDesc = document.getElementById("web3forms-status-desc");
+    const btnRetrySend = document.getElementById("btn-retry-send");
+    const btnCopyReport = document.getElementById("btn-copy-report");
+    const copyFeedbackMsg = document.getElementById("copy-feedback-msg");
+
+    const anticopyModal = document.getElementById("anticopy-modal");
+    const modalWarningBadge = document.getElementById("modal-warning-badge");
+    const modalWarningReason = document.getElementById("modal-warning-reason");
+    const btnDismissWarning = document.getElementById("btn-dismiss-warning");
+
+    /**
+     * Activa modo pantalla completa compatible con Safari (Mac/iPad), Chrome, Edge y respaldo inmersivo en iPhone
+     */
+    async function enterFullScreenMode() {
+      const docEl = document.documentElement;
+      document.body.classList.add("immersive-fallback");
+      try {
+        if (docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (docEl.webkitRequestFullscreen) {
+          await docEl.webkitRequestFullscreen();
+        } else if (docEl.msRequestFullscreen) {
+          await docEl.msRequestFullscreen();
+        }
+      } catch (err) {
+        // En iPhone Safari se mantiene el modo inmersivo de respaldo a pantalla completa
+      }
+      window.scrollTo(0, 1);
+    }
+
+    function exitFullScreenMode() {
+      document.body.classList.remove("immersive-fallback");
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (err) {}
+    }
+
+    function showScreen(screenName) {
+      Object.values(screens).forEach((el) => el.classList.add("hidden"));
+      screens[screenName].classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Inicia la evaluación
+     */
+    async function startQuiz() {
+      const nameVal = studentNameInput.value.trim();
+      if (!nameVal) {
+        welcomeError.classList.remove("hidden");
+        studentNameInput.focus();
+        return;
+      }
+      welcomeError.classList.add("hidden");
+
+      await enterFullScreenMode();
+
+      state.isExamActive = true;
+      state.studentName = nameVal;
+      state.studentCourse = studentCourseInput.value.trim() || "No especificado";
+      state.deviceInfo = detectDeviceInfo();
+      state.startTime = new Date();
+      state.endTime = null;
+      state.currentIndex = 0;
+      state.score = 0;
+      state.lockedTransition = false;
+      state.warningsCount = 0;
+      state.warningLogs = [];
+      state.terminatedBySecurity = false;
+      state.userAnswers = [];
+
+      state.questions = QUESTIONS_BANK.map((q) => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.options)
+      }));
+
+      document.body.classList.add("exam-active");
+      headerControls.classList.remove("hidden");
+      headerControls.classList.add("flex");
+      updateWarningsBadge();
+
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function updateWarningsBadge() {
+      headerWarningsText.textContent = `${state.warningsCount}/${MAX_ANTICOPY_WARNINGS}`;
+    }
+
+    /**
+     * Temporizador de 1 minuto (60 segundos) por cada pregunta
+     */
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      state.timeLeft = QUESTION_TIME_LIMIT_SECONDS;
+      updateTimerUI();
+
+      state.timerInterval = setInterval(() => {
+        if (!state.isExamActive || state.lockedTransition) return;
+
+        state.timeLeft -= 1;
+        updateTimerUI();
+
+        if (state.timeLeft <= 0) {
+          stopQuestionTimer();
+          handleTimeExpired();
+        }
+      }, 1000);
+    }
+
+    function stopQuestionTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const secs = Math.max(0, state.timeLeft);
+      const mins = Math.floor(secs / 60);
+      const remSecs = secs % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(remSecs).padStart(2, "0")}`;
+
+      const pct = (secs / QUESTION_TIME_LIMIT_SECONDS) * 100;
+      timerBar.style.width = `${pct}%`;
+
+      if (secs <= 15) {
+        timerPill.className = "timer-urgent flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-700 font-extrabold text-sm transition-colors";
+        timerIcon.className = "w-4 h-4 text-rose-600";
+        timerBar.className = "h-full bg-rose-600 rounded-full transition-all duration-1000 linear";
+      } else if (secs <= 30) {
+        timerPill.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 font-bold text-sm transition-colors";
+        timerIcon.className = "w-4 h-4 text-amber-600";
+        timerBar.className = "h-full bg-amber-500 rounded-full transition-all duration-1000 linear";
+      } else {
+        timerPill.className = "flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-sm transition-colors";
+        timerIcon.className = "w-4 h-4 text-cyan-600";
+        timerBar.className = "h-full bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full transition-all duration-1000 linear";
+      }
+    }
+
+    /**
+     * Renderiza la pregunta actual (sin pistas ni botones intermedios)
+     */
+    function renderQuestion() {
+      const total = state.questions.length;
+      const currentQ = state.questions[state.currentIndex];
+      state.lockedTransition = false;
+
+      questionCard.classList.remove("animate-card");
+      void questionCard.offsetWidth;
+      questionCard.classList.add("animate-card");
+
+      const stepNumber = state.currentIndex + 1;
+      const pct = Math.round((stepNumber / total) * 100);
+      questionCounter.textContent = `Pregunta ${stepNumber} de ${total}`;
+      questionCategory.textContent = `· ${currentQ.category}`;
+      progressPercent.textContent = `${pct}% completado`;
+
+      questionText.textContent = currentQ.question;
+
+      const letters = ["A", "B", "C", "D"];
+      optionsContainer.innerHTML = "";
+
+      currentQ.shuffledOptions.forEach((optionText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.option = optionText;
+        btn.className =
+          "option-btn w-full text-left p-4 sm:p-4.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-cyan-500 hover:bg-cyan-50/40 active:scale-[0.99] transition-all duration-150 flex items-center gap-3.5 group cursor-pointer focus:outline-none";
+
+        btn.innerHTML = `
+          <span class="option-letter w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-cyan-600 group-hover:text-white text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="option-label text-sm sm:text-base font-medium text-slate-800 leading-snug flex-1">
+            ${optionText}
+          </span>
+        `;
+
+        btn.addEventListener("click", () => handleSelectOption(btn, optionText));
+        optionsContainer.appendChild(btn);
+      });
+
+      startQuestionTimer();
+    }
+
+    /**
+     * Al seleccionar la respuesta: registra el resultado, marca visualmente y avanza automáticamente
+     */
+    function handleSelectOption(selectedBtn, selectedText) {
+      if (!state.isExamActive || state.lockedTransition) return;
+      state.lockedTransition = true;
+      stopQuestionTimer();
+
+      const currentQ = state.questions[state.currentIndex];
+      const isCorrect = selectedText === currentQ.correctAnswer;
+      const timeSpent = QUESTION_TIME_LIMIT_SECONDS - Math.max(0, state.timeLeft);
+
+      if (isCorrect) {
+        state.score += 1;
+      }
+
+      state.userAnswers.push({
+        number: state.currentIndex + 1,
+        question: currentQ.question,
+        selectedOption: selectedText,
+        correctAnswer: currentQ.correctAnswer,
+        isCorrect,
+        timedOut: false,
+        timeSpentSeconds: timeSpent,
+        rationale: currentQ.rationale
+      });
+
+      // Confirmación visual breve de la opción seleccionada antes de avanzar automáticamente
+      const allButtons = optionsContainer.querySelectorAll(".option-btn");
+      allButtons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove("cursor-pointer", "hover:border-cyan-500", "hover:bg-cyan-50/40");
+        if (btn === selectedBtn) {
+          btn.classList.remove("border-slate-200", "bg-white");
+          btn.classList.add("border-cyan-600", "bg-cyan-50", "ring-2", "ring-cyan-500/30");
+          const badge = btn.querySelector(".option-letter");
+          badge.classList.remove("bg-slate-100", "text-slate-700");
+          badge.classList.add("bg-cyan-600", "text-white");
+        } else {
+          btn.classList.add("opacity-50");
+        }
+      });
+
+      setTimeout(() => {
+        advanceToNextOrFinish();
+      }, AUTO_ADVANCE_DELAY_MS);
+    }
+
+    /**
+     * Avance automático cuando se agota el minuto de una pregunta
+     */
+    function handleTimeExpired() {
+      if (!state.isExamActive || state.lockedTransition) return;
+      state.lockedTransition = true;
+
+      const currentQ = state.questions[state.currentIndex];
+      state.userAnswers.push({
+        number: state.currentIndex + 1,
+        question: currentQ.question,
+        selectedOption: "Tiempo agotado (sin respuesta)",
+        correctAnswer: currentQ.correctAnswer,
+        isCorrect: false,
+        timedOut: true,
+        timeSpentSeconds: QUESTION_TIME_LIMIT_SECONDS,
+        rationale: currentQ.rationale
+      });
+
+      advanceToNextOrFinish();
+    }
+
+    /**
+     * Pasa a la siguiente pregunta o finaliza y envía el reporte si ya se contestaron las 10
+     */
+    function advanceToNextOrFinish() {
+      if (!state.isExamActive) return;
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishExam(false);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * MÓDULO ANTICOPIA Y ANTI-TRAMPA (3 ADVERTENCIAS)
+     * =========================================================================
+     */
+    function registerAntiCopyWarning(reasonText) {
+      if (!state.isExamActive) return;
+
+      // Evitar duplicación simultánea de eventos (ej. blur + visibilitychange)
+      const now = Date.now();
+      if (now - state.lastWarningTimestamp < 1200) return;
+      state.lastWarningTimestamp = now;
+
+      state.warningsCount += 1;
+      const timeStr = new Date().toLocaleTimeString("es-EC", { hour12: false });
+      state.warningLogs.push(`[${timeStr}] Advertencia ${state.warningsCount}: ${reasonText}`);
+      updateWarningsBadge();
+
+      if (state.warningsCount >= MAX_ANTICOPY_WARNINGS) {
+        anticopyModal.classList.add("hidden");
+        finishExam(true);
+      } else {
+        modalWarningBadge.textContent = `Advertencia ${state.warningsCount} de ${MAX_ANTICOPY_WARNINGS}`;
+        modalWarningReason.textContent = reasonText;
+        anticopyModal.classList.remove("hidden");
+      }
+    }
+
+    // Bloqueo de clic derecho, copiar, cortar, pegar y selección durante el examen
+    document.addEventListener("contextmenu", (e) => {
+      if (state.isExamActive) {
+        e.preventDefault();
+        registerAntiCopyWarning("Intento de abrir menú contextual (clic derecho).");
+      }
+    });
+
+    ["copy", "cut", "paste"].forEach((evtName) => {
+      document.addEventListener(evtName, (e) => {
+        if (state.isExamActive) {
+          e.preventDefault();
+          registerAntiCopyWarning(`Intento de acción no permitida (${evtName.toUpperCase()}).`);
+        }
+      });
+    });
+
+    // Bloqueo de atajos de teclado (Ctrl/Cmd + C, V, X, U, S, P, A, F12)
+    document.addEventListener("keydown", (e) => {
+      if (!state.isExamActive) return;
+      const key = e.key.toLowerCase();
+      const ctrlOrCmd = e.ctrlKey || e.metaKey;
+
+      if (
+        e.key === "F12" ||
+        (ctrlOrCmd && ["c", "v", "x", "u", "s", "p", "a"].includes(key)) ||
+        (ctrlOrCmd && e.shiftKey && ["i", "j", "c"].includes(key))
+      ) {
+        e.preventDefault();
+        registerAntiCopyWarning(`Uso de atajo de teclado bloqueado (${e.key.toUpperCase()}).`);
+      }
+    });
+
+    // Detección de cambio de pestaña, minimizar app o pérdida de foco (Mac, iPad, iPhone, Windows)
+    document.addEventListener("visibilitychange", () => {
+      if (state.isExamActive && document.hidden) {
+        registerAntiCopyWarning("Cambio de pestaña o salida de la aplicación durante la evaluación.");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (state.isExamActive) {
+        registerAntiCopyWarning("Pérdida de enfoque de la ventana de evaluación.");
+      }
+    });
+
+    btnDismissWarning.addEventListener("click", () => {
+      anticopyModal.classList.add("hidden");
+      enterFullScreenMode();
+    });
+
+    btnFullscreenToggle.addEventListener("click", () => {
+      enterFullScreenMode();
+    });
+
+    /**
+     * =========================================================================
+     * FINALIZACIÓN Y ENVÍO AUTOMÁTICO DE REPORTE POR WEB3FORMS
+     * =========================================================================
+     */
+    function finishExam(terminatedBySecurity) {
+      if (!state.isExamActive) return;
+
+      state.isExamActive = false;
+      state.terminatedBySecurity = terminatedBySecurity;
+      state.endTime = new Date();
+      stopQuestionTimer();
+
+      document.body.classList.remove("exam-active");
+      anticopyModal.classList.add("hidden");
+      headerControls.classList.add("hidden");
+      headerControls.classList.remove("flex");
+      exitFullScreenMode();
+
+      // Si se cerró por seguridad antes de llegar a la pregunta 10, completar preguntas no respondidas
+      while (state.userAnswers.length < state.questions.length) {
+        const idx = state.userAnswers.length;
+        const q = state.questions[idx];
+        state.userAnswers.push({
+          number: idx + 1,
+          question: q.question,
+          selectedOption: "No respondida (cierre por seguridad)",
+          correctAnswer: q.correctAnswer,
+          isCorrect: false,
+          timedOut: false,
+          timeSpentSeconds: 0,
+          rationale: q.rationale
+        });
+      }
+
+      renderResults();
+      sendWeb3FormsReport();
+    }
+
+    function buildFormattedReportText() {
+      const total = state.questions.length;
+      const pct = Math.round((state.score / total) * 100);
+      const durationSec = Math.max(1, Math.round((state.endTime - state.startTime) / 1000));
+      const mins = Math.floor(durationSec / 60);
+      const secs = durationSec % 60;
+
+      const lines = [
+        "==========================================================",
+        "REPORTE DE EVALUACIÓN: GRACE HOPPER Y DÍA DEL INFORMÁTICO",
+        "==========================================================",
+        `Estudiante: ${state.studentName}`,
+        `Curso / Identificador: ${state.studentCourse}`,
+        `Calificación Final: ${state.score} / ${total} puntos (${pct}%)`,
+        `Estado de Finalización: ${state.terminatedBySecurity ? "CERRADA POR LÍMITE DE ADVERTENCIAS ANTICOPIA (3/3)" : "COMPLETADA NORMALMENTE"}`,
+        `Fecha y Hora: ${state.endTime.toLocaleString("es-EC")}`,
+        `Tiempo Total Empleado: ${mins}m ${secs}s`,
+        `Dispositivo: ${state.deviceInfo}`,
+        `Advertencias Anticopia: ${state.warningsCount} de ${MAX_ANTICOPY_WARNINGS}`,
+        ""
+      ];
+
+      if (state.warningLogs.length > 0) {
+        lines.push("--- REGISTRO DE INCIDENTES ANTICOPIA ---");
+        state.warningLogs.forEach((log) => lines.push(log));
+        lines.push("");
+      }
+
+      lines.push("--- DESGLOSE DE LAS 10 PREGUNTAS ---");
+      state.userAnswers.forEach((item) => {
+        lines.push(
+          `P${item.number}. [${item.isCorrect ? "CORRECTA (+1)" : "INCORRECTA (0)"}] (${item.timeSpentSeconds}s)`,
+          `   Pregunta: ${item.question}`,
+          `   Respuesta del estudiante: ${item.selectedOption}`,
+          `   Respuesta correcta: ${item.correctAnswer}`,
+          ""
+        );
+      });
+
+      return lines.join("\n");
+    }
+
+    function renderResults() {
+      showScreen("results");
+
+      const total = state.questions.length;
+      const pct = Math.round((state.score / total) * 100);
+      const incorrectCount = total - state.score;
+
+      if (state.terminatedBySecurity) {
+        terminationBanner.classList.remove("hidden");
+      } else {
+        terminationBanner.classList.add("hidden");
+      }
+
+      resultStudentGreeting.textContent = `Estudiante: ${state.studentName} · ${state.studentCourse}`;
+
+      if (state.score >= 9) {
+        resultPerformanceTitle.textContent = "¡Excelente dominio histórico!";
+        resultPerformanceMessage.textContent = "Conoces con precisión la trayectoria de Grace Hopper y el origen del Día Mundial de la Informática.";
+      } else if (state.score >= 7) {
+        resultPerformanceTitle.textContent = "¡Muy buen trabajo!";
+        resultPerformanceMessage.textContent = "Tienes una sólida comprensión sobre los compiladores, COBOL y los aportes de Grace Hopper.";
+      } else if (state.score >= 5) {
+        resultPerformanceTitle.textContent = "Evaluación aprobada";
+        resultPerformanceMessage.textContent = "Has superado la mitad de la evaluación. Revisa abajo el detalle de tus respuestas.";
+      } else {
+        resultPerformanceTitle.textContent = "Evaluación finalizada";
+        resultPerformanceMessage.textContent = "Revisa la retroalimentación de cada pregunta para reforzar los conceptos clave.";
+      }
+
+      finalScore.textContent = state.score;
+      finalPercentage.textContent = `${pct}% de aciertos`;
+      summaryCorrect.textContent = state.score;
+      summaryIncorrect.textContent = incorrectCount;
+      summaryWarnings.textContent = `${state.warningsCount} / ${MAX_ANTICOPY_WARNINGS}`;
+      summaryDevice.textContent = state.deviceInfo;
+
+      state.lastReportText = buildFormattedReportText();
+
+      // Desglose visual de preguntas
+      resultsBreakdown.innerHTML = "";
+      state.userAnswers.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = `p-4 sm:p-5 rounded-2xl border ${
+          item.isCorrect
+            ? "bg-emerald-50/40 border-emerald-200"
+            : "bg-rose-50/40 border-rose-200"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${
+                item.isCorrect ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+              }">
+                Pregunta ${item.number}
+              </span>
+              <span class="text-xs font-semibold ${
+                item.isCorrect ? "text-emerald-700" : "text-rose-700"
+              }">
+                ${item.isCorrect ? "Correcta (+1 pt)" : "Incorrecta (0 pts)"}
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-400 font-medium">Tiempo: ${item.timeSpentSeconds}s</span>
+          </div>
+
+          <h4 class="font-bold text-slate-900 text-sm sm:text-base mb-2.5">
+            ${item.question}
+          </h4>
+
+          <div class="space-y-1 text-xs sm:text-sm mb-2.5">
+            <p class="${item.isCorrect ? "text-emerald-800" : "text-rose-800"}">
+              <span class="font-semibold">Tu respuesta:</span> ${item.selectedOption}
+            </p>
+            ${
+              !item.isCorrect
+                ? `<p class="text-emerald-800"><span class="font-semibold">Respuesta correcta:</span> ${item.correctAnswer}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="p-3 rounded-xl bg-white/80 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+            <strong class="text-slate-800">Explicación:</strong> ${item.rationale}
+          </div>
+        `;
+        resultsBreakdown.appendChild(card);
+      });
+    }
+
+    /**
+     * Envía automáticamente el reporte completo mediante Web3Forms API
+     */
+    async function sendWeb3FormsReport() {
+      btnRetrySend.classList.add("hidden");
+
+      if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "TU_WEB3FORMS_ACCESS_KEY_AQUI") {
+        web3formsStatusBox.className = "p-4 rounded-2xl border bg-amber-50 border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        web3formsStatusIcon.className = "w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold text-sm";
+        web3formsStatusIcon.innerHTML = "!";
+        web3formsStatusTitle.textContent = "Clave de Web3Forms pendiente de configurar";
+        web3formsStatusDesc.textContent = "Asigna tu clave en WEB3FORMS_ACCESS_KEY dentro del HTML para habilitar el envío automático por correo.";
+        return;
+      }
+
+      web3formsStatusBox.className = "p-4 rounded-2xl border bg-cyan-50/70 border-cyan-200 text-cyan-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+      web3formsStatusIcon.className = "w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center shrink-0";
+      web3formsStatusIcon.innerHTML = `
+        <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+      `;
+      web3formsStatusTitle.textContent = "Enviando reporte completo vía Web3Forms...";
+      web3formsStatusDesc.textContent = "Transmitiendo calificación, respuestas y registro de seguridad.";
+
+      const payload = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `Reporte Evaluación Grace Hopper - ${state.studentName} (${state.score}/10)`,
+        from_name: "Sistema de Evaluación Grace Hopper",
+        estudiante: state.studentName,
+        curso_identificador: state.studentCourse,
+        calificacion: `${state.score} / 10`,
+        advertencias_anticopia: `${state.warningsCount} / ${MAX_ANTICOPY_WARNINGS}`,
+        dispositivo: state.deviceInfo,
+        message: state.lastReportText
+      };
+
+      try {
+        const response = await fetch(WEB3FORMS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          web3formsStatusBox.className = "p-4 rounded-2xl border bg-emerald-50 border-emerald-300 text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+          web3formsStatusIcon.className = "w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0";
+          web3formsStatusIcon.innerHTML = `
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          `;
+          web3formsStatusTitle.textContent = "Reporte enviado exitosamente por Web3Forms";
+          web3formsStatusDesc.textContent = "Tu calificación y el desglose completo fueron entregados correctamente.";
+        } else {
+          throw new Error(data.message || "Error en la respuesta del servidor Web3Forms");
+        }
+      } catch (error) {
+        web3formsStatusBox.className = "p-4 rounded-2xl border bg-rose-50 border-rose-300 text-rose-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        web3formsStatusIcon.className = "w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0 font-bold text-sm";
+        web3formsStatusIcon.innerHTML = "!";
+        web3formsStatusTitle.textContent = "No se pudo enviar el reporte automáticamente";
+        web3formsStatusDesc.textContent = "Verifica tu conexión a internet o el Access Key e inténtalo nuevamente.";
+        btnRetrySend.classList.remove("hidden");
+      }
+    }
+
+    /**
+     * Copia manual del reporte usando textarea temporal + execCommand('copy')
+     */
+    function copyReportToClipboard() {
+      const tempTextArea = document.createElement("textarea");
+      tempTextArea.value = state.lastReportText;
+      tempTextArea.style.position = "fixed";
+      tempTextArea.style.left = "-9999px";
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand("copy");
+        copyFeedbackMsg.classList.remove("hidden");
+        setTimeout(() => copyFeedbackMsg.classList.add("hidden"), 3000);
+      } catch (err) {}
+      document.body.removeChild(tempTextArea);
+    }
+
+    // Event Listeners
+    btnStart.addEventListener("click", startQuiz);
+
+    studentNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startQuiz();
+    });
+
+    studentCourseInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startQuiz();
+    });
+
+    btnRetrySend.addEventListener("click", sendWeb3FormsReport);
+    btnCopyReport.addEventListener("click", copyReportToClipboard);
+  </script>
+</body>
+</html>
